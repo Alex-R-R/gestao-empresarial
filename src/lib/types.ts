@@ -23,6 +23,7 @@ export type Address = {
   city?: string;
   state?: string;
   zip?: string;
+  city_ibge_code?: string;
 };
 
 export type Contact = {

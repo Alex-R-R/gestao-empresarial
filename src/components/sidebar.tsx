@@ -28,7 +28,7 @@ export function Sidebar({
 
   return (
     <>
-      <div className="sticky top-0 z-30 flex items-center justify-between bg-rio-900 px-4 py-3 text-white lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center print:hidden justify-between bg-rio-900 px-4 py-3 text-white lg:hidden">
         <span className="font-display text-lg font-bold">{companyName}</span>
         <button
           type="button"
@@ -42,7 +42,7 @@ export function Sidebar({
       </div>
       <aside
         id="menu-principal"
-        className={`${open ? "block" : "hidden"} fixed inset-x-0 top-[52px] bottom-0 z-20 overflow-y-auto bg-rio-950 text-rio-100 lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:shrink-0`}
+        className={`${open ? "block" : "hidden"} print:hidden fixed inset-x-0 top-[52px] bottom-0 z-20 overflow-y-auto bg-rio-950 text-rio-100 lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:shrink-0`}
       >
         <div className="hidden px-5 pt-6 pb-4 lg:block">
           <p className="font-display text-sm font-medium text-rio-100/70">{brand}</p>

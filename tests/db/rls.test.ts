@@ -139,3 +139,55 @@ describe("extrato bancário", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("approve_sale", () => {
+  it("gera contas a receber e baixa estoque; cancelar estorna", async () => {
+    await asUser(c, alice, async () => {
+      const ct = (await q("insert into contacts (company_id, kind, name) values ($1, 'customer', 'Comprador') returning id", [empresaA]))[0].id;
+      const prod = (await q("insert into products (company_id, kind, name, price_cents, ncm) values ($1, 'product', 'Quadro', 1000, '44140000') returning id", [empresaA]))[0].id;
+      const serv = (await q("insert into products (company_id, kind, name, price_cents, track_stock, service_code) values ($1, 'service', 'Ensaio', 5000, false, '17.01') returning id", [empresaA]))[0].id;
+      const sale = (await q("insert into sales (company_id, contact_id, total_cents) values ($1, $2, 8000) returning id, number", [empresaA, ct]))[0];
+      expect(sale.number).toBeGreaterThan(0);
+      await q(
+        `insert into sale_items (company_id, sale_id, product_id, description, quantity, unit_price_cents, total_cents) values
+         ($1, $2, $3, 'Quadro', 3, 1000, 3000), ($1, $2, $4, 'Ensaio', 1, 5000, 5000)`,
+        [empresaA, sale.id, prod, serv],
+      );
+      await q("select approve_sale($1, 3, '2026-12-15')", [sale.id]);
+      const entries = await q("select amount_cents, due_date::text, contact_id from financial_entries where sale_id = $1 order by installment", [sale.id]);
+      expect(entries.map((e) => e.amount_cents)).toEqual(["2667", "2667", "2666"]);
+      expect(entries[1].due_date).toBe("2027-01-15");
+      expect(entries[0].contact_id).toBe(ct);
+      const moves = await q("select product_id, quantity::float8 q from stock_movements where sale_id = $1", [sale.id]);
+      expect(moves).toEqual([{ product_id: prod, q: -3 }]);
+      expect((await q("select status from sales where id = $1", [sale.id]))[0].status).toBe("order");
+
+      await q("savepoint s");
+      await expect(q("select approve_sale($1, 1, '2026-12-15')", [sale.id])).rejects.toThrow(/orçamento/);
+      await q("rollback to savepoint s");
+
+      await q("select cancel_sale($1)", [sale.id]);
+      expect(await q("select id from financial_entries where sale_id = $1", [sale.id])).toEqual([]);
+      expect(await q("select id from stock_movements where sale_id = $1", [sale.id])).toEqual([]);
+      expect((await q("select status from sales where id = $1", [sale.id]))[0].status).toBe("cancelled");
+    });
+  });
+  it("não cancela venda com parcela já recebida", async () => {
+    await asUser(c, alice, async () => {
+      const ct = (await q("select id from contacts where company_id = $1 and name = 'Comprador'", [empresaA]))[0].id;
+      const sale = (await q("insert into sales (company_id, contact_id, total_cents) values ($1, $2, 100) returning id", [empresaA, ct]))[0];
+      await q("insert into sale_items (company_id, sale_id, description, quantity, unit_price_cents, total_cents) values ($1, $2, 'x', 1, 100, 100)", [empresaA, sale.id]);
+      await q("select approve_sale($1, 1, '2026-12-15')", [sale.id]);
+      await q("update financial_entries set paid_cents = 100, paid_at = '2026-12-15' where sale_id = $1", [sale.id]);
+      await expect(q("select cancel_sale($1)", [sale.id])).rejects.toThrow(/recebid/);
+    });
+  });
+  it("vendedor aprova, contador não", async () => {
+    await asUser(c, alice, async () => {
+      const ct = (await q("select id from contacts where company_id = $1 and name = 'Comprador'", [empresaA]))[0].id;
+      await q("insert into sales (company_id, contact_id, total_cents) values ($1, $2, 0)", [empresaA, ct]);
+    });
+    const saleId = await asUser(c, alice, async () => (await q("select id from sales where company_id = $1 and status = 'quote' order by number desc limit 1", [empresaA]))[0].id);
+    await expect(asUser(c, carla, () => q("select approve_sale($1, 1, '2026-12-15')", [saleId]))).rejects.toThrow(/permiss/i);
+  });
+});
