@@ -69,6 +69,20 @@ describe("buildNFe", () => {
   });
 });
 
+describe("descontos por item", () => {
+  it("NF-e usa valor bruto = quantidade x unitário e soma o desconto do item", () => {
+    const it1 = { ...item(quadro, 2, 10000, 19000), discount_cents: 1000 };
+    const r = buildNFe(company, customer, { ...sale, discount_cents: 0 }, [it1]);
+    expect(r.payload.itens[0]).toMatchObject({ valorBruto: 20000, desconto: 1000 });
+    expect(r.payload.totais).toEqual({ produtos: 20000, desconto: 1000, total: 19000 });
+  });
+  it("NFS-e usa valor bruto e desconto do item", () => {
+    const it1 = { ...item(ensaio, 1, 50000, 45000), discount_cents: 5000 };
+    const r = buildNFSe(company, customer, { ...sale, discount_cents: 0 }, [it1]);
+    expect(r.payload.valores).toMatchObject({ valorServicos: 50000, desconto: 5000, valorLiquido: 45000, valorIss: 2250 });
+  });
+});
+
 describe("buildInvoiceDrafts", () => {
   it("venda mista gera NFS-e e NF-e quando a empresa emite as duas", () => {
     const d = buildInvoiceDrafts(company, customer, sale, [item(quadro, 1, 100, 100), item(ensaio, 1, 100, 100)]);

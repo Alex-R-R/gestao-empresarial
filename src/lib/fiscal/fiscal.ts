@@ -49,6 +49,9 @@ export function allocate(total: number, weights: number[]): number[] {
   return out.map((v, i) => Math.min(v, weights[i]));
 }
 
+/** Valor bruto do item (quantidade × unitário), antes de descontos: o que a NF-e exige em vProd. */
+const grossCents = (i: FiscalItem) => Math.round(Number(i.quantity) * Number(i.unit_price_cents));
+
 export const isServiceItem = (i: FiscalItem) => !i.product || i.product.kind === "service";
 
 function companyErrors(c: Company): string[] {
@@ -81,8 +84,9 @@ export function buildNFSe(company: Company, customer: Contact, sale: Sale, items
   }
   if (codes.size > 1) errors.push("Serviços com códigos diferentes precisam de notas separadas.");
 
-  const valorServicos = items.reduce((s, i) => s + Number(i.total_cents), 0);
-  const desconto = Math.min(valorServicos, saleDiscountShare ?? sale.discount_cents);
+  const valorServicos = items.reduce((s, i) => s + grossCents(i), 0);
+  const itemDiscounts = items.reduce((s, i) => s + (grossCents(i) - Number(i.total_cents)), 0);
+  const desconto = Math.min(valorServicos, itemDiscounts + (saleDiscountShare ?? sale.discount_cents));
   const aliquota = company.iss_rate == null ? null : Number(company.iss_rate);
   const valorIss = aliquota == null ? 0 : Math.round(((valorServicos - desconto) * aliquota) / 100);
 
@@ -118,8 +122,8 @@ export function buildNFe(company: Company, customer: Contact, sale: Sale, items:
   errors.push(...addressErrors("Cliente", customer.address));
 
   const interstate = !!customer.address?.state && !!company.address?.state && customer.address.state !== company.address.state;
-  const bruto = items.map((i) => Number(i.total_cents));
-  const share = allocate(saleDiscountShare ?? sale.discount_cents, bruto);
+  const bruto = items.map(grossCents);
+  const share = allocate(saleDiscountShare ?? sale.discount_cents, items.map((i) => Number(i.total_cents)));
 
   const itens: NFeItem[] = items.map((i, idx) => {
     const p = i.product!;
@@ -138,11 +142,11 @@ export function buildNFe(company: Company, customer: Contact, sale: Sale, items:
       quantidade: Number(i.quantity),
       valorUnitario: Number(i.unit_price_cents),
       valorBruto: bruto[idx],
-      desconto: share[idx],
+      desconto: bruto[idx] - Number(i.total_cents) + share[idx],
     };
   });
   const produtos = bruto.reduce((a, b) => a + b, 0);
-  const desconto = share.reduce((a, b) => a + b, 0);
+  const desconto = itens.reduce((a, i) => a + i.desconto, 0);
   const doc = onlyDigits(customer.document ?? "");
 
   return {

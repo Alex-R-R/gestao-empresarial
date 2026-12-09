@@ -191,3 +191,76 @@ describe("approve_sale", () => {
     await expect(asUser(c, carla, () => q("select approve_sale($1, 1, '2026-12-15')", [saleId]))).rejects.toThrow(/permiss/i);
   });
 });
+
+describe("correções da revisão", () => {
+  let gil: string;
+  beforeAll(async () => {
+    gil = await createUser(c, "gil@a.com");
+    await asUser(c, alice, () => q("select invite_member($1, 'gil@a.com', 'admin', null)", [empresaA]));
+  });
+
+  it("admin não rebaixa o dono pelo convite", async () => {
+    await expect(asUser(c, gil, () => q("select invite_member($1, 'alice@a.com', 'finance', null)", [empresaA]))).rejects.toThrow(/dono/i);
+    const rows = await asUser(c, alice, () => q("select role from memberships where company_id = $1 and user_id = $2", [empresaA, alice]));
+    expect(rows).toEqual([{ role: "owner" }]);
+  });
+
+  it("convite inválido não bloqueia o cadastro de ninguém", async () => {
+    const outra = await asUser(c, bob, async () => (await q("select id from contacts where company_id = $1 limit 1", [empresaB]))[0].id);
+    await expect(asUser(c, alice, () => q("select invite_member($1, 'vitima@y.com', 'client', null)", [empresaA]))).rejects.toThrow(/cliente/i);
+    await expect(asUser(c, alice, () => q("select invite_member($1, 'vitima@y.com', 'client', $2)", [empresaA, outra]))).rejects.toThrow();
+    await c.query("insert into invitations (company_id, email, role) values ($1, 'vitima2@y.com', 'finance')", [empresaA]);
+    await expect(createUser(c, "vitima@y.com")).resolves.toBeTruthy();
+    await expect(createUser(c, "vitima2@y.com")).resolves.toBeTruthy();
+  });
+
+  it("vendas não lê o financeiro", async () => {
+    await asUser(c, fabio, async () => {
+      expect(await q("select id from financial_entries where company_id = $1 and kind = 'payable'", [empresaA])).toEqual([]);
+      expect(await q("select id from bank_accounts where company_id = $1", [empresaA])).toEqual([]);
+      expect(await q("select id from bank_transactions where company_id = $1", [empresaA])).toEqual([]);
+    });
+  });
+
+  it("vendas não movimenta estoque direto", async () => {
+    const prod = await asUser(c, alice, async () => (await q("select id from products where company_id = $1 limit 1", [empresaA]))[0].id);
+    await expect(
+      asUser(c, fabio, () => q("insert into stock_movements (company_id, product_id, quantity, reason) values ($1, $2, 5, 'adjustment')", [empresaA, prod])),
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it("conciliação não paga o mesmo título duas vezes", async () => {
+    await asUser(c, alice, async () => {
+      const acct = (await q("select id from bank_accounts where company_id = $1 limit 1", [empresaA]))[0].id;
+      const entry = (await q("insert into financial_entries (company_id, kind, description, amount_cents, due_date) values ($1, 'receivable', 'conc', 1000, '2026-12-01') returning id", [empresaA]))[0].id;
+      const tx = (await q("insert into bank_transactions (company_id, bank_account_id, fitid, posted_at, amount_cents) values ($1, $2, 'R1', '2026-12-02', 400) returning id", [empresaA, acct]))[0].id;
+      const debit = (await q("insert into bank_transactions (company_id, bank_account_id, fitid, posted_at, amount_cents) values ($1, $2, 'R2', '2026-12-02', -400) returning id", [empresaA, acct]))[0].id;
+      await q("select reconcile_transaction($1, $2)", [tx, entry]);
+      await q("savepoint a");
+      await expect(q("select reconcile_transaction($1, $2)", [tx, entry])).rejects.toThrow(/já foi conciliada/);
+      await q("rollback to savepoint a");
+      await expect(q("select reconcile_transaction($1, $2)", [debit, entry])).rejects.toThrow(/sentido/);
+      await q("rollback to savepoint a");
+      await expect(q("select create_entry_from_transaction($1, 'x', null)", [tx])).rejects.toThrow(/já foi conciliada/);
+      await q("rollback to savepoint a");
+      const e = (await q("select paid_cents, open_cents, paid_at::text from financial_entries where id = $1", [entry]))[0];
+      expect(e).toEqual({ paid_cents: "400", open_cents: "600", paid_at: "2026-12-02" });
+      const novo = (await q("select create_entry_from_transaction($1, 'Tarifa', null) as id", [debit]))[0].id;
+      expect((await q("select kind, paid_cents from financial_entries where id = $1", [novo]))[0]).toEqual({ kind: "payable", paid_cents: "400" });
+    });
+  });
+
+  it("pago nunca passa do valor", async () => {
+    await expect(
+      asUser(c, alice, () => q("insert into financial_entries (company_id, kind, description, amount_cents, paid_cents, due_date) values ($1, 'payable', 'x', 100, 200, '2026-12-01')", [empresaA])),
+    ).rejects.toThrow(/check/);
+  });
+
+  it("DRE e fluxo agregados no banco respeitam a empresa", async () => {
+    const dre = await asUser(c, bob, () => q("select * from dre_summary($1, '2000-01-01', '2100-01-01')", [empresaA]));
+    expect(dre).toEqual([]);
+    const flows = await asUser(c, alice, () => q("select * from cashflow_flows($1)", [empresaA]));
+    expect(flows.length).toBeGreaterThan(0);
+    expect(Object.keys(flows[0]).sort()).toEqual(["cents", "flow_date", "kind", "realized"]);
+  });
+});

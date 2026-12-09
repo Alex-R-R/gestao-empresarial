@@ -3,19 +3,14 @@ import type { DreGroup } from "@/lib/types";
 import { buildDRE, type DRE, type DreEntry } from "./dre";
 
 export async function loadDreEntries(ctx: CompanyContext, from: string, to: string): Promise<DreEntry[]> {
-  const { data } = await ctx.supabase
-    .from("financial_entries")
-    .select("kind, amount_cents, competence_date, category:categories(name, dre_group)")
-    .eq("company_id", ctx.company.id)
-    .gte("competence_date", from)
-    .lte("competence_date", to)
-    .limit(50000);
-  return ((data ?? []) as unknown as { kind: "receivable" | "payable"; amount_cents: number; competence_date: string; category: { name: string; dre_group: DreGroup } | null }[]).map((r) => ({
+  // Agregado no banco por mês/grupo/categoria: não sofre o limite de linhas da API.
+  const { data } = await ctx.supabase.rpc("dre_summary", { company: ctx.company.id, date_from: from, date_to: to });
+  return ((data ?? []) as { month: string; kind: "receivable" | "payable"; dre_group: DreGroup | null; category_name: string | null; cents: number }[]).map((r) => ({
     kind: r.kind,
-    amountCents: Number(r.amount_cents),
-    competenceDate: r.competence_date,
-    dreGroup: r.category?.dre_group ?? null,
-    categoryName: r.category?.name ?? null,
+    amountCents: Number(r.cents),
+    competenceDate: r.month,
+    dreGroup: r.dre_group,
+    categoryName: r.category_name,
   }));
 }
 

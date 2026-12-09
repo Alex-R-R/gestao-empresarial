@@ -22,7 +22,7 @@ export default async function MovimentacoesPage({ params, searchParams }: PagePr
     <>
       <PageHeader title="Movimentações de estoque" description="Entradas e saídas. As vendas aprovadas dão baixa automaticamente." />
       <Flash sp={sp} />
-      {ctx.can("stock:write") && (products ?? []).length > 0 && (
+      {ctx.can("stock:move") && (products ?? []).length > 0 && (
         <form action={addMovement.bind(null, companyId)} className="panel mb-6 grid gap-3 p-4 sm:grid-cols-6 sm:items-end">
           <label className="field sm:col-span-2"><span>Produto</span>
             <select className="input" name="product_id" required defaultValue="">

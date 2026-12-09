@@ -40,7 +40,7 @@ export default async function DrePage({ params, searchParams }: PageProps<"/[com
       </dl>
       {total.unclassified > 0 && (
         <p className="mb-4 rounded-[var(--radius-field)] bg-alerta-100 px-4 py-3 text-sm text-alerta">
-          {total.unclassified} lançamento(s) sem categoria entraram como receita bruta ou despesa operacional. Classifique-os para um DRE mais preciso.
+          Há lançamentos sem categoria neste ano. Eles entraram como receita bruta ou despesa operacional; classifique-os para um DRE mais preciso.
         </p>
       )}
       <div className="panel overflow-x-auto">

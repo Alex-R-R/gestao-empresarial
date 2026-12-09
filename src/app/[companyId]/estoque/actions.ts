@@ -10,7 +10,7 @@ import { validateProduct } from "@/lib/stock/stock";
 
 export async function saveProduct(companyId: string, productId: string | null, formData: FormData) {
   const back = `/${companyId}/estoque/produtos/${productId ?? "novo"}`;
-  const { supabase } = await requirePermission(companyId, "stock:write", back);
+  const { supabase, can } = await requirePermission(companyId, "stock:write", back);
   const kind: "product" | "service" = str(formData, "kind") === "service" ? "service" : "product";
   const row = {
     company_id: companyId,
@@ -36,7 +36,7 @@ export async function saveProduct(companyId: string, productId: string | null, f
     : await supabase.from("products").insert(row).select("id").single();
   if (res.error) fail(back, res.error.code === "23505" ? "Já existe um item com esse código (SKU)." : "Não foi possível salvar: " + res.error.message);
   const initial = decimal(formData, "initial_stock");
-  if (!productId && initial && row.track_stock) {
+  if (!productId && initial && row.track_stock && can("stock:move")) {
     await supabase.from("stock_movements").insert({
       company_id: companyId, product_id: res.data.id, quantity: initial, reason: "initial", unit_cost_cents: row.cost_cents,
     });
@@ -49,7 +49,7 @@ export async function saveProduct(companyId: string, productId: string | null, f
 export async function addMovement(companyId: string, formData: FormData) {
   const productId = str(formData, "product_id");
   const back = str(formData, "back") || `/${companyId}/estoque/movimentacoes`;
-  const { supabase } = await requirePermission(companyId, "stock:write", back);
+  const { supabase } = await requirePermission(companyId, "stock:move", back);
   const qty = decimal(formData, "quantity");
   const direction = str(formData, "direction") === "out" ? -1 : 1;
   const reason = ["purchase", "adjustment", "return"].includes(str(formData, "reason")) ? str(formData, "reason") : "adjustment";

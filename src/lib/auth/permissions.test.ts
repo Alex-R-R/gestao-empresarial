@@ -11,6 +11,8 @@ describe("matriz de permissões (espelha o RLS)", () => {
     ["finance", "reports:read", true],
     ["sales", "sales:write", true],
     ["sales", "stock:write", true],
+    ["sales", "stock:move", false],
+    ["admin", "stock:move", true],
     ["sales", "finance:write", false],
     ["sales", "finance:read", false],
     ["accountant", "finance:read", true],

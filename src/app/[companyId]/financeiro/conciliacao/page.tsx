@@ -30,7 +30,7 @@ export default async function ConciliacaoPage({ params, searchParams }: PageProp
           .eq("company_id", companyId).eq("bank_account_id", accountId).is("entry_id", null).eq("ignored", false)
           .order("posted_at").limit(300),
         ctx.supabase.from("financial_entries").select("id, kind, description, amount_cents, paid_cents, due_date, contact:contacts(name)")
-          .eq("company_id", companyId).order("due_date", { ascending: false }).limit(3000),
+          .eq("company_id", companyId).gt("open_cents", 0).order("due_date", { ascending: false }).limit(1000),
       ])
     : [{ data: [] }, { data: [] }];
   const txs = (txData ?? []) as Tx[];

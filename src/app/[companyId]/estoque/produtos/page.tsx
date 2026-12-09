@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, EmptyState, Flash, Money, PageHeader, Tabs, TableWrap, type SearchParams } from "@/components/ui";
 import { getCompanyContext } from "@/lib/session";
-import { stockBalance } from "@/lib/stock/stock";
 import type { Product } from "@/lib/types";
 
 export const metadata = { title: "Produtos e serviços" };
@@ -21,10 +20,10 @@ export default async function ProdutosPage({ params, searchParams }: PageProps<"
   if (q) query = query.or(`name.ilike.%${q.replace(/[%,()]/g, "")}%,sku.ilike.%${q.replace(/[%,()]/g, "")}%`);
   const [{ data }, { data: moves }] = await Promise.all([
     query,
-    ctx.supabase.from("stock_movements").select("product_id, quantity").eq("company_id", companyId).limit(50000),
+    ctx.supabase.from("product_stock").select("product_id, quantity").eq("company_id", companyId),
   ]);
   const products = (data ?? []) as Product[];
-  const balance = stockBalance(moves ?? []);
+  const balance = new Map((moves ?? []).map((m) => [m.product_id as string, Number(m.quantity)]));
 
   return (
     <>

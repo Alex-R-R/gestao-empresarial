@@ -48,7 +48,7 @@ export default async function ProdutoPage({ params, searchParams }: PageProps<"/
       {p.track_stock && (
         <section className="mt-8">
           <h2 className="mb-3 text-lg font-bold text-rio-950">Movimentações</h2>
-          {canWrite && (
+          {ctx.can("stock:move") && (
             <form action={addMovement.bind(null, companyId)} className="panel mb-4 grid gap-3 p-4 sm:grid-cols-6 sm:items-end">
               <input type="hidden" name="product_id" value={p.id} />
               <input type="hidden" name="back" value={self} />

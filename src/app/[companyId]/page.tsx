@@ -49,6 +49,7 @@ export default async function PainelPage({ params }: PageProps<"/[companyId]">) 
     .select("id, kind, description, amount_cents, paid_cents, due_date, contact:contacts(name)")
     .eq("company_id", companyId)
     .lte("due_date", in30)
+    .gt("open_cents", 0)
     .order("due_date")
     .limit(500);
   const pending = (upcoming ?? []).filter((e) => openCents(e) > 0) as unknown as {

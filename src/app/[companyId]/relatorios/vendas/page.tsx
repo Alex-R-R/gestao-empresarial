@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Money, PageHeader, TableWrap, type SearchParams } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
 import { getCompanyContext } from "@/lib/session";
+import { fetchAll } from "@/lib/supabase/fetch-all";
 
 export const metadata = { title: "Vendas por período" };
 
@@ -15,15 +16,18 @@ export default async function RelVendasPage({ params, searchParams }: PageProps<
   if (!ctx.can("reports:read")) notFound();
   const year = Number(sp.ano) >= 2000 && Number(sp.ano) <= 2100 ? Number(sp.ano) : Number(todayISO().slice(0, 4));
   const base = `/${companyId}/relatorios/vendas`;
-  const { data } = await ctx.supabase
-    .from("sales")
-    .select("issue_date, total_cents, contact:contacts(name), items:sale_items(description, quantity, total_cents)")
-    .eq("company_id", companyId)
-    .in("status", ["order", "done"])
-    .gte("issue_date", `${year}-01-01`)
-    .lte("issue_date", `${year}-12-31`)
-    .limit(10000);
-  const sales = (data ?? []) as unknown as { issue_date: string; total_cents: number; contact: { name: string } | null; items: { description: string; quantity: number; total_cents: number }[] }[];
+  const data = await fetchAll((from, to) =>
+    ctx.supabase
+      .from("sales")
+      .select("issue_date, total_cents, contact:contacts(name), items:sale_items(description, quantity, total_cents)")
+      .eq("company_id", companyId)
+      .in("status", ["order", "done"])
+      .gte("issue_date", `${year}-01-01`)
+      .lte("issue_date", `${year}-12-31`)
+      .order("number")
+      .range(from, to),
+  );
+  const sales = data as unknown as { issue_date: string; total_cents: number; contact: { name: string } | null; items: { description: string; quantity: number; total_cents: number }[] }[];
 
   const byMonth = MES.map((_, i) => sales.filter((s) => Number(s.issue_date.slice(5, 7)) === i + 1));
   const total = sales.reduce((t, s) => t + Number(s.total_cents), 0);

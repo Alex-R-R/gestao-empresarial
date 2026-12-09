@@ -8,6 +8,7 @@ export type Action =
   | "sales:write"
   | "stock:read"
   | "stock:write"
+  | "stock:move"
   | "reports:read";
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -30,6 +31,7 @@ const MATRIX: Record<Action, Role[]> = {
   "sales:write": ["owner", "admin", "sales"],
   "stock:read": STAFF,
   "stock:write": ["owner", "admin", "sales"],
+  "stock:move": ["owner", "admin"],
   "reports:read": ["owner", "admin", "finance", "accountant"],
 };
 

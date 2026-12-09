@@ -32,7 +32,7 @@ export async function EntriesList({
     .order("due_date")
     .order("description");
   if (filter === "vencidos") {
-    query = query.lt("due_date", today);
+    query = query.lt("due_date", today).gt("open_cents", 0);
   } else {
     const [y, m] = month.split("-").map(Number);
     const end = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
@@ -41,8 +41,6 @@ export async function EntriesList({
   const { data } = await query;
   type Row = FinancialEntry & { contact: { name: string } | null; category: { name: string } | null };
   let rows = (data ?? []) as Row[];
-  // filtro por coluna x coluna não existe no PostgREST: aplica aqui.
-  if (filter === "vencidos") rows = rows.filter((r) => r.paid_cents < r.amount_cents);
   if (filter === "abertos") rows = rows.filter((r) => r.paid_cents < r.amount_cents);
   if (filter === "pagos") rows = rows.filter((r) => r.paid_cents >= r.amount_cents);
 

@@ -188,22 +188,12 @@ export async function importOFX(companyId: string, formData: FormData) {
   );
 }
 
-/** Confirma que a transação do extrato quita o título. */
+/** Confirma que a transação do extrato quita o título (atômico no banco). */
 export async function reconcile(companyId: string, txId: string, entryId: string, accountQuery: string) {
   const back = `/${companyId}/financeiro/conciliacao?conta=${accountQuery}`;
   const { supabase } = await requirePermission(companyId, "finance:write", back);
-  const [{ data: tx }, { data: e }] = await Promise.all([
-    supabase.from("bank_transactions").select("*").eq("id", txId).single(),
-    supabase.from("financial_entries").select("amount_cents, paid_cents").eq("id", entryId).single(),
-  ]);
-  if (!tx || !e) fail(back, "Lançamento não encontrado.");
-  const value = Math.abs(tx.amount_cents);
-  if (e.paid_cents + value > e.amount_cents) fail(back, "O valor do extrato é maior que o saldo em aberto do título.");
-  await supabase
-    .from("financial_entries")
-    .update({ paid_cents: e.paid_cents + value, paid_at: tx.posted_at, bank_account_id: tx.bank_account_id })
-    .eq("id", entryId);
-  await supabase.from("bank_transactions").update({ entry_id: entryId }).eq("id", txId);
+  const { error } = await supabase.rpc("reconcile_transaction", { tx: txId, entry: entryId });
+  if (error) fail(back, error.message);
   revalidatePath(`/${companyId}`, "layout");
   done(back, "Conciliado.");
 }
@@ -212,27 +202,12 @@ export async function reconcile(companyId: string, txId: string, entryId: string
 export async function createFromTransaction(companyId: string, txId: string, accountQuery: string, formData: FormData) {
   const back = `/${companyId}/financeiro/conciliacao?conta=${accountQuery}`;
   const { supabase } = await requirePermission(companyId, "finance:write", back);
-  const { data: tx } = await supabase.from("bank_transactions").select("*").eq("id", txId).single();
-  if (!tx) fail(back, "Lançamento não encontrado.");
-  const value = Math.abs(tx.amount_cents);
-  const { data: entry, error } = await supabase
-    .from("financial_entries")
-    .insert({
-      company_id: companyId,
-      kind: tx.amount_cents > 0 ? "receivable" : "payable",
-      description: str(formData, "description") || tx.memo || "Lançamento do extrato",
-      category_id: optStr(formData, "category_id"),
-      bank_account_id: tx.bank_account_id,
-      amount_cents: value,
-      paid_cents: value,
-      due_date: tx.posted_at,
-      competence_date: tx.posted_at,
-      paid_at: tx.posted_at,
-    })
-    .select("id")
-    .single();
-  if (error || !entry) fail(back, "Não foi possível criar o lançamento.");
-  await supabase.from("bank_transactions").update({ entry_id: entry.id }).eq("id", txId);
+  const { error } = await supabase.rpc("create_entry_from_transaction", {
+    tx: txId,
+    entry_description: str(formData, "description"),
+    category: optStr(formData, "category_id"),
+  });
+  if (error) fail(back, error.message);
   revalidatePath(`/${companyId}`, "layout");
   done(back, "Lançamento criado e conciliado.");
 }
@@ -240,7 +215,8 @@ export async function createFromTransaction(companyId: string, txId: string, acc
 export async function ignoreTransaction(companyId: string, txId: string, accountQuery: string) {
   const back = `/${companyId}/financeiro/conciliacao?conta=${accountQuery}`;
   const { supabase } = await requirePermission(companyId, "finance:write", back);
-  await supabase.from("bank_transactions").update({ ignored: true }).eq("id", txId);
+  const { error } = await supabase.from("bank_transactions").update({ ignored: true }).eq("id", txId).eq("company_id", companyId);
+  if (error) fail(back, "Não foi possível ignorar.");
   done(back, "Transação ignorada.");
 }
 
