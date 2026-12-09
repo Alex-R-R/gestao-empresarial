@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isValidCNPJ, isValidCPF, onlyDigits } from "@/lib/br-documents";
+import { isValidCNPJ, onlyDigits } from "@/lib/br-documents";
 import { done, fail, requirePermission } from "@/lib/session";
 import type { Role } from "@/lib/auth/permissions";
 

@@ -114,7 +114,17 @@ export async function duplicateSale(companyId: string, saleId: string) {
     .single();
   if (error || !copy) fail(back, "Não foi possível duplicar.");
   await supabase.from("sale_items").insert(
-    (s.items as Record<string, unknown>[]).map(({ id: _id, sale_id: _s, ...rest }) => ({ ...rest, sale_id: copy.id })),
+    (s.items as Record<string, unknown>[]).map((i) => ({
+      company_id: companyId,
+      sale_id: copy.id,
+      product_id: i.product_id,
+      description: i.description,
+      quantity: i.quantity,
+      unit_price_cents: i.unit_price_cents,
+      discount_cents: i.discount_cents,
+      total_cents: i.total_cents,
+      position: i.position,
+    })),
   );
   redirect(`/${companyId}/vendas/${copy.id}?ok=${encodeURIComponent("Cópia criada como novo orçamento.")}`);
 }

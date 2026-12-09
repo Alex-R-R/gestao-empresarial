@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export type NavSection = { title: string; items: { href: string; label: string }[] };
 
@@ -20,8 +20,9 @@ export function Sidebar({
   signOut: () => Promise<void>;
 }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
+  // O menu móvel fica aberto só na página em que foi aberto: navegar fecha.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
 
   const isActive = (href: string) =>
     href.split("/").length <= 2 ? pathname === href : pathname === href || pathname.startsWith(href + "/");
@@ -32,7 +33,7 @@ export function Sidebar({
         <span className="font-display text-lg font-bold">{companyName}</span>
         <button
           type="button"
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => setOpenAt(open ? null : pathname)}
           aria-expanded={open}
           aria-controls="menu-principal"
           className="rounded-md border border-white/30 px-3 py-1 text-sm"
