@@ -46,7 +46,7 @@ export default async function VendasPage({ params, searchParams }: PageProps<"/[
             <tbody>
               {sales.map((s) => (
                 <tr key={s.id}>
-                  <td className="num"><Link href={`${base}/${s.id}`} className="font-semibold text-acai-600 hover:underline">{s.number}</Link></td>
+                  <td className="num"><Link href={`${base}/${s.id}`} className="font-semibold text-acai-700 hover:underline">{s.number}</Link></td>
                   <td><Link href={`${base}/${s.id}`} className="hover:underline">{s.contact?.name}</Link></td>
                   <td className="num hidden sm:table-cell">{formatDate(s.issue_date)}</td>
                   <td className="r"><Money cents={s.total_cents} /></td>

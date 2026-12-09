@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { isValidCNPJ, onlyDigits } from "@/lib/br-documents";
 import { done, fail, requirePermission } from "@/lib/session";
+import { normalizeHex } from "@/lib/theme/theme";
 import type { Role } from "@/lib/auth/permissions";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -28,6 +29,9 @@ export async function updateCompany(companyId: string, formData: FormData) {
       city_ibge_code: onlyDigits(s(formData, "city_ibge_code")) || null,
       email: s(formData, "email") || null,
       phone: s(formData, "phone") || null,
+      theme: formData.get("theme_default") === "on"
+        ? {}
+        : { primary: normalizeHex(s(formData, "theme_primary")), sidebar: normalizeHex(s(formData, "theme_sidebar")) },
       address: {
         street: s(formData, "street"),
         number: s(formData, "number"),

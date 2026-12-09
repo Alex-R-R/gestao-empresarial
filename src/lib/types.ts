@@ -13,6 +13,7 @@ export type Company = {
   address: Address;
   email: string | null;
   phone: string | null;
+  theme?: { primary?: string | null; sidebar?: string | null } | null;
 };
 
 export type Address = {

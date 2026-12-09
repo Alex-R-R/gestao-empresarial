@@ -23,7 +23,7 @@ export default async function EntrarPage({ searchParams }: { searchParams: Searc
       </form>
       <p className="mt-6 text-sm text-muted">
         Ainda não tem conta?{" "}
-        <Link href="/cadastro" className="font-semibold text-acai-600 underline underline-offset-2">
+        <Link href="/cadastro" className="font-semibold text-acai-700 underline underline-offset-2">
           Criar conta
         </Link>
       </p>

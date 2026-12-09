@@ -28,7 +28,7 @@ export default async function CadastroPage({ searchParams }: { searchParams: Sea
       </form>
       <p className="mt-6 text-sm text-muted">
         Já tem conta?{" "}
-        <Link href="/entrar" className="font-semibold text-acai-600 underline underline-offset-2">
+        <Link href="/entrar" className="font-semibold text-acai-700 underline underline-offset-2">
           Entrar
         </Link>
       </p>

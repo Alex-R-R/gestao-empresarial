@@ -18,7 +18,7 @@ export default async function NovaVendaPage({ params, searchParams }: PageProps<
   const today = todayISO();
   return (
     <>
-      <p className="mb-2 text-sm"><Link href={`/${companyId}/vendas`} className="text-acai-600 hover:underline">‹ Vendas e orçamentos</Link></p>
+      <p className="mb-2 text-sm"><Link href={`/${companyId}/vendas`} className="text-acai-700 hover:underline">‹ Vendas e orçamentos</Link></p>
       <PageHeader title="Novo orçamento" />
       <Flash sp={sp} />
       <SaleEditor

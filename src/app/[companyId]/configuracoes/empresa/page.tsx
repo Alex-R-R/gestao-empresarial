@@ -61,6 +61,13 @@ export default async function EmpresaPage({ params, searchParams }: PageProps<"/
           <label className="field"><span>Alíquota de ISS (%)</span><input className="input num" name="iss_rate" inputMode="decimal" defaultValue={c.iss_rate ?? ""} /></label>
           <label className="field"><span>Código IBGE do município</span><input className="input num" name="city_ibge_code" placeholder="Belém: 1501402" defaultValue={c.city_ibge_code ?? ""} /></label>
         </fieldset>
+        <fieldset className="panel grid gap-4 p-5 sm:grid-cols-3 sm:items-end">
+          <legend className="px-1 font-display font-bold text-rio-950">Cores da marca</legend>
+          <p className="text-sm text-muted sm:col-span-3">Mudam o menu e os botões só para esta empresa. O texto dos botões fica claro ou escuro automaticamente para continuar legível.</p>
+          <label className="field"><span>Cor principal (botões e destaques)</span><input className="input h-11 p-1" type="color" name="theme_primary" defaultValue={c.theme?.primary ?? "#6e2c62"} /></label>
+          <label className="field"><span>Cor do menu lateral</span><input className="input h-11 p-1" type="color" name="theme_sidebar" defaultValue={c.theme?.sidebar ?? "#0c2a28"} /></label>
+          <label className="flex items-center gap-2 pb-3 text-sm"><input type="checkbox" name="theme_default" defaultChecked={!c.theme?.primary && !c.theme?.sidebar} className="size-4 accent-acai-600" /> Usar as cores padrão do app</label>
+        </fieldset>
         <div><button className="btn-primary">Salvar dados</button></div>
       </form>
     </>

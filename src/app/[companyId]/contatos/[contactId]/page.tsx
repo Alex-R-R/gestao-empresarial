@@ -27,7 +27,7 @@ export default async function ContatoPage({ params, searchParams }: PageProps<"/
 
   return (
     <>
-      <p className="mb-2 text-sm"><Link href={`/${companyId}/contatos`} className="text-acai-600 hover:underline">‹ Clientes e fornecedores</Link></p>
+      <p className="mb-2 text-sm"><Link href={`/${companyId}/contatos`} className="text-acai-700 hover:underline">‹ Clientes e fornecedores</Link></p>
       <PageHeader title={isNew ? "Novo contato" : c.name!} />
       <Flash sp={sp} />
       <form action={saveContact.bind(null, companyId, isNew ? null : contactId)} className="flex max-w-4xl flex-col gap-6">

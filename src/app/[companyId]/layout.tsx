@@ -2,6 +2,7 @@ import { Sidebar, type NavSection } from "@/components/sidebar";
 import { ROLE_LABELS } from "@/lib/auth/permissions";
 import { BRAND } from "@/lib/brand";
 import { getCompanyContext } from "@/lib/session";
+import { companyThemeStyle } from "@/lib/theme/theme";
 import { signOut } from "../(auth)/actions";
 
 export default async function CompanyLayout({ children, params }: LayoutProps<"/[companyId]">) {
@@ -64,7 +65,7 @@ export default async function CompanyLayout({ children, params }: LayoutProps<"/
   }
 
   return (
-    <div className="lg:flex">
+    <div className="min-h-screen lg:flex" style={companyThemeStyle(ctx.company.theme)}>
       <Sidebar
         brand={BRAND.name}
         companyName={ctx.company.name}

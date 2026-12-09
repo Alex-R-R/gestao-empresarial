@@ -16,6 +16,7 @@
   --color-acai-700: #5a2350;
   --color-acai-600: #6e2c62;
   --color-acai-100: #f1e4ee;
+  --color-on-primary: #ffffff;
   --color-entrada: #1d7348;
   --color-entrada-100: #e2f1e8;
   --color-saida: #a9402b;
@@ -53,9 +54,9 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), sans-serif; let
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-field)] px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50;
 }
-@utility btn-primary { @apply btn bg-acai-600 text-white hover:bg-acai-700; }
+@utility btn-primary { @apply btn bg-acai-600 text-on-primary hover:brightness-95; }
 @utility btn-secondary { @apply btn border border-line bg-white text-ink hover:bg-paper; }
-@utility btn-ghost { @apply btn px-2 text-acai-600 hover:bg-acai-100; }
+@utility btn-ghost { @apply btn px-2 text-acai-700 hover:bg-acai-100; }
 @utility btn-danger { @apply btn px-2 text-saida hover:bg-saida-100; }
 
 @media (prefers-reduced-motion: reduce) {

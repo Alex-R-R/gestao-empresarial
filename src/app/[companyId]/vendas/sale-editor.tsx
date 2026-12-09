@@ -85,7 +85,7 @@ export function SaleEditor({
             <option value="" disabled>Selecione</option>
             {contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <a href={newContactHref} className="text-xs text-acai-600 underline">Cadastrar novo cliente</a>
+          <a href={newContactHref} className="text-xs text-acai-700 underline">Cadastrar novo cliente</a>
         </label>
         <label className="field"><span>Data</span><input className="input" type="date" name="issue_date" defaultValue={initial.issue_date} /></label>
         <label className="field"><span>Válido até</span><input className="input" type="date" name="valid_until" defaultValue={initial.valid_until} /></label>

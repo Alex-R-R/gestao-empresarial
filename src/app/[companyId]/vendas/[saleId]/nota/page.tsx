@@ -23,7 +23,7 @@ export default async function NotaPage({ params, searchParams }: PageProps<"/[co
 
   return (
     <>
-      <p className="mb-2 text-sm"><Link href={`/${companyId}/vendas/${saleId}`} className="text-acai-600 hover:underline">‹ Venda nº {sale.number}</Link></p>
+      <p className="mb-2 text-sm"><Link href={`/${companyId}/vendas/${saleId}`} className="text-acai-700 hover:underline">‹ Venda nº {sale.number}</Link></p>
       <PageHeader
         title="Dados da nota fiscal"
         description="O app confere e organiza os dados da nota. A emissão na prefeitura e na SEFAZ chega numa próxima fase."
@@ -49,9 +49,9 @@ export default async function NotaPage({ params, searchParams }: PageProps<"/[co
                   <p className="mb-2 font-semibold text-alerta">Falta para emitir:</p>
                   <ul className="list-disc pl-5 text-ink">{d.errors.map((e) => <li key={e}>{e}</li>)}</ul>
                   <p className="mt-3 text-muted">
-                    Corrija em <Link className="text-acai-600 underline" href={`/${companyId}/configuracoes/empresa`}>Dados da empresa</Link>,{" "}
-                    <Link className="text-acai-600 underline" href={`/${companyId}/contatos/${sale.contact_id}`}>cadastro do cliente</Link> ou{" "}
-                    <Link className="text-acai-600 underline" href={`/${companyId}/estoque/produtos`}>produtos e serviços</Link>.
+                    Corrija em <Link className="text-acai-700 underline" href={`/${companyId}/configuracoes/empresa`}>Dados da empresa</Link>,{" "}
+                    <Link className="text-acai-700 underline" href={`/${companyId}/contatos/${sale.contact_id}`}>cadastro do cliente</Link> ou{" "}
+                    <Link className="text-acai-700 underline" href={`/${companyId}/estoque/produtos`}>produtos e serviços</Link>.
                   </p>
                 </div>
               )}
@@ -83,7 +83,7 @@ export default async function NotaPage({ params, searchParams }: PageProps<"/[co
                 </div>
               )}
               <details className="mt-4 text-sm">
-                <summary className="cursor-pointer text-acai-600">Ver dados técnicos (JSON)</summary>
+                <summary className="cursor-pointer text-acai-700">Ver dados técnicos (JSON)</summary>
                 <pre className="mt-2 max-h-80 overflow-auto rounded-[var(--radius-field)] bg-paper p-3 text-xs">{JSON.stringify(d.payload, null, 2)}</pre>
               </details>
             </section>

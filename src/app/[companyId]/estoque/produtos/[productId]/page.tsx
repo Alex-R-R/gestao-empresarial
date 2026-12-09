@@ -22,7 +22,7 @@ export default async function ProdutoPage({ params, searchParams }: PageProps<"/
     if (!canWrite) notFound();
     return (
       <>
-        <p className="mb-2 text-sm"><Link href={back} className="text-acai-600 hover:underline">‹ Produtos e serviços</Link></p>
+        <p className="mb-2 text-sm"><Link href={back} className="text-acai-700 hover:underline">‹ Produtos e serviços</Link></p>
         <PageHeader title="Novo item" />
         <Flash sp={sp} />
         <ProductForm action={saveProduct.bind(null, companyId, null)} canWrite />
@@ -41,7 +41,7 @@ export default async function ProdutoPage({ params, searchParams }: PageProps<"/
 
   return (
     <>
-      <p className="mb-2 text-sm"><Link href={back} className="text-acai-600 hover:underline">‹ Produtos e serviços</Link></p>
+      <p className="mb-2 text-sm"><Link href={back} className="text-acai-700 hover:underline">‹ Produtos e serviços</Link></p>
       <PageHeader title={p.name} description={p.track_stock ? `Em estoque: ${qty.toLocaleString("pt-BR")} ${p.unit}` : undefined} />
       <Flash sp={sp} />
       <ProductForm action={saveProduct.bind(null, companyId, p.id)} product={p} canWrite={canWrite} />
@@ -71,7 +71,7 @@ export default async function ProdutoPage({ params, searchParams }: PageProps<"/
                 {(moves ?? []).map((m) => (
                   <tr key={m.id}>
                     <td className="num">{formatDate(m.occurred_at)}</td>
-                    <td>{MOVEMENT_LABEL[m.reason]}{m.sale && <> · <Link className="text-acai-600 hover:underline" href={`/${companyId}/vendas/${m.sale.id}`}>venda {m.sale.number}</Link></>}</td>
+                    <td>{MOVEMENT_LABEL[m.reason]}{m.sale && <> · <Link className="text-acai-700 hover:underline" href={`/${companyId}/vendas/${m.sale.id}`}>venda {m.sale.number}</Link></>}</td>
                     <td className={`r ${Number(m.quantity) < 0 ? "text-saida" : "text-entrada"}`}>{Number(m.quantity).toLocaleString("pt-BR")}</td>
                     <td className="text-muted">{m.notes}</td>
                   </tr>

@@ -93,7 +93,7 @@ export default async function ConciliacaoPage({ params, searchParams }: PageProp
                             </form>
                           )}
                           <details>
-                            <summary className="cursor-pointer text-sm text-acai-600">{s ? "Escolher outro" : "Escolher lançamento"}</summary>
+                            <summary className="cursor-pointer text-sm text-acai-700">{s ? "Escolher outro" : "Escolher lançamento"}</summary>
                             <form action={reconcileFromForm.bind(null, companyId, t.id, accountId!)} className="mt-2 flex gap-2">
                               <select name="entry_id" className="input" required defaultValue="">
                                 <option value="" disabled>Selecione</option>
@@ -105,7 +105,7 @@ export default async function ConciliacaoPage({ params, searchParams }: PageProp
                             </form>
                           </details>
                           <details>
-                            <summary className="cursor-pointer text-sm text-acai-600">Criar lançamento a partir desta movimentação</summary>
+                            <summary className="cursor-pointer text-sm text-acai-700">Criar lançamento a partir desta movimentação</summary>
                             <form action={createFromTransaction.bind(null, companyId, t.id, accountId!)} className="mt-2 grid gap-2">
                               <input className="input" name="description" defaultValue={t.memo ?? ""} />
                               <CategorySelect categories={categories} kind={kind === "receivable" ? "income" : "expense"} />

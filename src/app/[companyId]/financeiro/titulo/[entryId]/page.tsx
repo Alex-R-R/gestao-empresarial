@@ -27,7 +27,7 @@ export default async function TituloPage({ params, searchParams }: PageProps<"/[
 
   return (
     <>
-      <p className="mb-2 text-sm"><Link href={back} className="text-acai-600 underline-offset-2 hover:underline">‹ {isRec ? "Contas a receber" : "Contas a pagar"}</Link></p>
+      <p className="mb-2 text-sm"><Link href={back} className="text-acai-700 underline-offset-2 hover:underline">‹ {isRec ? "Contas a receber" : "Contas a pagar"}</Link></p>
       <PageHeader title={e.description} actions={<Badge tone={STATUS_TONE[st]}>{STATUS_LABEL[st]}</Badge>} />
       <Flash sp={sp} />
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -41,7 +41,7 @@ export default async function TituloPage({ params, searchParams }: PageProps<"/[
             <label className="field"><span>Competência</span><input className="input" type="date" name="competence_date" defaultValue={e.competence_date} required /></label>
             <div className="field"><span>Parcela</span><p className="py-2">{e.installment} de {e.installments}</p></div>
             <label className="field sm:col-span-2"><span>Observações</span><textarea className="input" name="notes" rows={2} defaultValue={e.notes ?? ""} /></label>
-            {e.sale && <p className="text-sm sm:col-span-2">Gerado pela <Link className="text-acai-600 underline" href={`/${companyId}/vendas/${e.sale.id}`}>venda nº {e.sale.number}</Link>.</p>}
+            {e.sale && <p className="text-sm sm:col-span-2">Gerado pela <Link className="text-acai-700 underline" href={`/${companyId}/vendas/${e.sale.id}`}>venda nº {e.sale.number}</Link>.</p>}
             {canWrite && <div className="sm:col-span-2"><button className="btn-primary">Salvar alterações</button></div>}
           </fieldset>
         </form>
