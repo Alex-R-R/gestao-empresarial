@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/*
+  Paleta "rio": verde-escuro de rio amazônico para a estrutura, papel frio para o fundo,
+  açaí para ações primárias. Verde e terracota só para direção do dinheiro.
+*/
+@theme {
+  --color-rio-950: #0c2a28;
+  --color-rio-900: #103b37;
+  --color-rio-800: #17504a;
+  --color-rio-100: #dde9e6;
+  --color-paper: #f5f7f6;
+  --color-line: #d8dfdc;
+  --color-ink: #17201f;
+  --color-muted: #5d6b69;
+  --color-acai-700: #5a2350;
+  --color-acai-600: #6e2c62;
+  --color-acai-100: #f1e4ee;
+  --color-on-primary: #ffffff;
+  --color-entrada: #1d7348;
+  --color-entrada-100: #e2f1e8;
+  --color-saida: #a9402b;
+  --color-saida-100: #f7e5e0;
+  --color-alerta: #9a6b00;
+  --color-alerta-100: #fbf0d4;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --radius-field: 6px;
+  --radius-panel: 10px;
+}
+
+html { background: var(--color-paper); color: var(--color-ink); }
+body { font-family: var(--font-body), system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+h1, h2, h3 { font-family: var(--font-display), var(--font-body), sans-serif; letter-spacing: -0.01em; line-height: 1.2; }
+:focus-visible { outline: 2px solid var(--color-acai-600); outline-offset: 2px; }
+@utility num { font-variant-numeric: tabular-nums; }
+
+@layer components {
+  .panel { @apply rounded-[var(--radius-panel)] border border-line bg-white; }
+  .field { @apply flex flex-col gap-1 text-sm; }
+  .field > span { @apply font-medium text-ink; }
+  .input {
+    @apply w-full rounded-[var(--radius-field)] border border-line bg-white px-3 py-2 text-[15px] text-ink
+      placeholder:text-muted/70 focus:border-acai-600 focus:outline-none focus:ring-2 focus:ring-acai-100;
+  }
+  .table { @apply w-full text-sm; }
+  .table th { @apply border-b border-line px-3 py-2 text-left text-xs font-semibold text-muted; }
+  .table td { @apply border-b border-line/70 px-3 py-2.5 align-middle; }
+  .table tr:last-child td { @apply border-b-0; }
+  .table .r { @apply text-right num; }
+}
+
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-field)] px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50;
+}
+@utility btn-primary { @apply btn bg-acai-600 text-on-primary hover:brightness-95; }
+@utility btn-secondary { @apply btn border border-line bg-white text-ink hover:bg-paper; }
+@utility btn-ghost { @apply btn px-2 text-acai-700 hover:bg-acai-100; }
+@utility btn-danger { @apply btn px-2 text-saida hover:bg-saida-100; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
